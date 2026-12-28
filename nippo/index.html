@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>業務日報</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日報">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#111416,#eef1f3);--card:light-dark(#fff,#22272b);--sub:light-dark(#4c565e,#a9b4bc);--line:light-dark(#aab4bc,#48525a);--red:light-dark(#c9200f,#ff6a55);--btn:#c9200f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 14px;cursor:pointer}
+input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:8px 10px}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#111416;color:#fff;padding:12px 16px 0}
+header>div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 16px}
+h1{font:700 28px/1.2 "Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;padding-bottom:10px}
+nav{display:flex;gap:4px}
+nav button{background:none;color:#cdd4d9;border:0;border-radius:6px 6px 0 0}
+nav [aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+</style>
+<header><div><h1>業務日報</h1><nav><button id="tWrite" aria-pressed="true">書く</button><button id="tList" aria-pressed="false">フォルダ</button></nav></div></header>
+<style>
+main{max-width:1200px;margin:auto;padding:16px 16px 24px}
+#write{display:grid;gap:20px}
+form{display:grid;gap:18px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label,h2{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+.time{display:flex;gap:6px}.time input{flex:1;padding-inline:6px}.time button{flex:none;padding:0 10px}
+.row{display:grid;grid-template-columns:1.3fr 1fr 44px;gap:6px;margin-bottom:8px}
+.row>button{padding:0;font-size:20px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;font-size:15px;border-radius:22px}
+.add{color:var(--red);font-weight:700}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+#dup{border-left:0;background:var(--card);padding:10px 12px;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+textarea{min-height:130px;resize:vertical}
+#sheet{width:100%;display:block;background:#fff;box-shadow:0 2px 10px #0004}
+.bar{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line);max-width:1200px;margin:auto}
+#msg{position:fixed;left:16px;right:16px;bottom:78px;max-width:520px;margin:auto;background:#111416;color:#fff;border:1px solid #6b757c;border-radius:6px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+#msg button{background:none;color:#fff;border-color:#fff;flex:none}
+@media(min-width:900px){#write{grid-template-columns:1fr 1fr;gap:32px}#paper{position:sticky;top:16px;align-self:start}#sheet{max-height:calc(100vh - 130px);width:auto;max-width:100%;margin:auto}}
+</style>
+<main>
+<section id="write">
+<form id="f">
+<p id="mode" class="note"></p>
+<div><h2>氏名（保存先フォルダ）</h2><div id="names" class="chips"></div></div>
+<div><label for="date">日付</label><input id="date" type="date"></div>
+<div id="dup" hidden><span></span><button type="button">その日報を開く</button></div>
+<div class="two"><div><label for="start">出勤時間</label><div class="time"><input id="start" type="time"><button type="button" data-now="start">今</button></div></div><div><label for="end">退勤時間</label><div class="time"><input id="end" type="time"><button type="button" data-now="end">今</button></div></div></div>
+<div><h2>今日の業務内容</h2><div id="today"></div><div class="chips"><button type="button" class="add" data-add="today">＋ 現場を追加</button><button type="button" id="carry" hidden></button></div></div>
+<div><label for="learn">反省点・新たに覚えたこと</label><textarea id="learn"></textarea></div>
+<div><h2>翌日の業務予定</h2><div id="next"></div><div class="chips"><button type="button" class="add" data-add="next">＋ 予定を追加</button></div></div>
+</form>
+<div id="paper"><img id="sheet" alt="入力内容を反映した業務日報の用紙"><p id="small" class="note" hidden>文字数が多いため、用紙に収まるよう文字を小さくしています。</p></div>
+</section>
+<style>
+#list{display:grid;gap:14px}
+#folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 12px;padding-top:12px}
+.folder{position:relative;min-height:104px;border:0;border-radius:0 8px 8px 8px;text-align:start;padding:14px;display:grid;align-content:space-between}
+.folder::before{content:"";position:absolute;left:0;top:-11px;width:46%;height:12px;border-radius:6px 6px 0 0;background:inherit}
+.folder b{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.folder.plus{background:none;border:2px dashed var(--line);border-radius:8px;color:var(--red);font-weight:700;align-content:center;text-align:center}.folder.plus::before{display:none}
+#inside{display:grid;gap:14px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.head h2{flex:1 1 100%;font-size:26px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:18px}dialog::backdrop{background:#0008}
+dialog form{gap:12px}
+#items{background:var(--card);border-radius:6px;overflow:hidden}
+.item{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item button{border:0;border-radius:0;background:none}
+.item .open{text-align:start;padding:12px 14px;display:grid;grid-template-columns:76px 1fr;gap:10px}
+.item b{font-size:18px}.item span{display:block;overflow-wrap:anywhere}
+.item .del{color:var(--red)}
+#empty{padding:28px 0}
+</style>
+<section id="list" hidden>
+<div id="folders"></div>
+<div id="inside" hidden>
+<div class="head"><h2 id="fname"></h2><button id="back">← フォルダ一覧</button><button id="ren">名前を変更</button><button id="fdel">フォルダを削除</button></div>
+<button id="here" class="main">この人の日報を書く</button>
+<div><label for="month">月</label><select id="month"></select></div>
+<button id="bulk"></button>
+<div id="items"></div></div><p id="empty" class="note"></p>
+</section>
+</main>
+<div class="bar" id="bar"><button id="new" type="button">新規</button><button id="pdf" type="button">PDF</button><button id="save" type="button" class="main">保存</button></div>
+<dialog id="dlg"><form id="df"><div><label for="dn" id="dl"></label><input id="dn" autocomplete="off" maxlength="30"></div><p id="de" class="note" role="alert"></p><div class="two"><button type="button" id="dc">やめる</button><button class="main" id="dok">決定</button></div></form></dialog>
+<div id="msg" role="status" hidden><span></span><button type="button" hidden>元に戻す</button></div>
+<style>
+#auth{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:40px 20px}
+#auth form{max-width:400px;margin:auto;gap:14px}#auth h2{font-size:28px;margin:0}#aMsg{color:var(--red);font-weight:700}
+#out{display:block;margin:0 auto 20px;background:none;border:0;color:var(--sub);font-size:14px}
+</style>
+<button id="out" type="button" hidden>ログアウト</button>
+<div id="auth" hidden><form id="aForm"><p class="note">業務日報</p><h2 id="aTitle"></h2><p id="aHelp"></p>
+<div><label for="aMail">メールアドレス</label><input id="aMail" type="email" autocomplete="username"></div>
+<div><label for="aPass">パスワード（8文字以上）</label><input id="aPass" type="password"></div>
+<p id="aMsg" role="alert"></p><button id="aGo" class="main"></button><button id="aSwap" type="button"></button></form></div>
+<script src="../supabase.js"></script><script src="./config.js"></script><script src="./cloud.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,'0');
+const WORK=['日常清掃','定期清掃','巡回清掃'], DAY='日月火水木金土', KEY='nippo-draft', NAME='nippo-name';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const blank=()=>({id:null,date:todayStr(),name:store.get(NAME)||'',start:'',end:'',today:[{p:'',w:''}],learn:'',next:[{p:'',w:''}]});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const parts=s=>{const [y,m,d]=(s||'').split('-').map(Number);return y?{y,m,d,w:DAY[new Date(y,m-1,d).getDay()]}:null};
+const rowsOf=a=>(Array.isArray(a)?a:[]).map(r=>({p:String(r?.p??''),w:String(r?.w??'')}));
+const filled=a=>a.filter(r=>r.p.trim()||r.w.trim());
+const norm=(o,id)=>({id:id??o.id??null,date:String(o.date??''),name:String(o.name??''),start:String(o.start??''),end:String(o.end??''),today:rowsOf(o.today),learn:String(o.learn??''),next:rowsOf(o.next)});
+let S=blank(), all=[], folders=[], cur=null, db=null, dl=null, dbState='wait', tab='write', dirty=false, busy=false;
+
+/* ---- 用紙 ---- */
+const W=1654,H=2339,F='"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","Yu Mincho",serif';
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+function wrap(t,w){const out=[];for(const para of t.split('\n')){let l='';for(const ch of para){if(l&&c.measureText(l+ch).width>w&&!'、。，．）」』】ー'.includes(ch)){out.push(l);l=ch}else l+=ch}out.push(l)}return out}
+function body(t,x,y,w,h){let s=38,l;for(;;s-=2){c.font=`${s}px ${F}`;l=wrap(t,w);if(l.length*s*1.5<=h||s<=14)break}
+  c.textAlign='left';c.textBaseline='middle';l.forEach((v,i)=>c.fillText(v,x,y+s*1.5*(i+.5)));return s<30}
+function fit(t,x,y,w,s,al='center'){do c.font=`${s}px ${F}`;while(c.measureText(t).width>w&&(s-=2)>12);c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)}
+function draw(r){
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#111';c.strokeStyle='#111';c.lineWidth=2.5;
+  const L=130,R=1524,box=(x,y,x2,y2)=>c.strokeRect(x,y,x2-x,y2-y),d=parts(r.date);
+  if(d)fit(d.y>2018?`令和 ${d.y===2019?'元':d.y-2018} 年 ${d.m} 月 ${d.d} 日（${d.w}）`:`${d.y} 年 ${d.m} 月 ${d.d} 日（${d.w}）`,R,150,800,36,'right');
+  fit('業務日報',W/2,255,600,56);
+  box(780,330,960,382);box(960,330,R,382);box(L,382,335,434);box(335,382,780,434);box(780,382,960,434);box(960,382,R,434);
+  fit('氏　名',870,357,170,28);fit('出勤時間',232,409,190,28);fit('退勤時間',870,409,170,28);
+  fit(r.name,1242,357,540,34);fit(r.start,557,409,400,34);fit(r.end,1242,409,540,34);
+  const list=a=>{c.font=`38px ${F}`;return filled(a).map(x=>'・'+[x.p.trim(),x.w.trim()].filter(Boolean).join('　　')).join('\n')};
+  let sm=false;
+  for(const [t,v,y,y2] of [['今日の業務内容',list(r.today),475,1085],['反省点・新たに覚えたこと',r.learn,1085,1520],['翌日の業務予定',list(r.next),1520,1960]]){
+    box(L,y,R,y+48);box(L,y+48,R,y2);fit(t,L+12,y+25,900,28,'left');if(v&&body(v,L+24,y+60,R-L-48,y2-y-72))sm=true}
+  ['社長','専務','上長'].forEach((t,i)=>{const x=954+i*190;box(x,2010,x+190,2060);box(x,2060,x+190,2230);fit(t,x+95,2036,170,28)});
+  return sm}
+let timer;const paint=()=>{clearTimeout(timer);timer=setTimeout(()=>{$('small').hidden=!draw(S);$('sheet').src=cv.toDataURL('image/jpeg',.85)},150)};
+function makePdf(rs){
+  const enc=s=>Uint8Array.from(s,x=>x.charCodeAt(0)&255),out=[],off=[];let n=0;const put=b=>{b=typeof b==='string'?enc(b):b;out.push(b);n+=b.length};
+  const obj=(i,...b)=>{off[i]=n;put(i+' 0 obj\n');b.forEach(put);put('\nendobj\n')};
+  put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${rs.length}/Kids[${rs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  rs.forEach((r,i)=>{draw(r);const k=3+i*3,j=enc(atob(cv.toDataURL('image/jpeg',.9).split(',')[1])),s='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(k,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${k+1} 0 R>>>>/Contents ${k+2} 0 R>>`);
+    obj(k+1,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`,j,'\nendstream');
+    obj(k+2,`<</Length ${s.length}>>\nstream\n${s}\nendstream`)});
+  const x=n,m=off.length;put(`xref\n0 ${m}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out,{type:'application/pdf'})}
+async function exportPdf(rs,fn){
+  if(!dl){say('この画面ではPDFを保存できません。用紙の画像を長押しすると画像で保存できます。');return}
+  try{await dl.save({filename:fn.replace(/[\\/:*?"<>|\s]+/g,'_'),data:makePdf(rs)})}catch(e){console.log(e);say('PDFは保存されませんでした。もう一度お試しください。')}
+  paint()}
+
+/* ---- 入力 ---- */
+let mt,undo;function say(t,u){clearTimeout(mt);const m=$('msg');m.firstChild.textContent=t;undo=u;m.lastChild.hidden=!u;m.hidden=false;mt=setTimeout(()=>m.hidden=true,u?9000:4500)}
+$('msg').lastChild.onclick=()=>{$('msg').hidden=true;undo?.()};
+const keep=()=>{store.set(KEY,JSON.stringify({S,dirty}));try{window.claude?.hot?.snapshot(()=>({S,dirty,tab}))}catch{}};
+const changed=()=>{dirty=true;keep();status();paint()};
+const mk=(t,p={})=>Object.assign(document.createElement(t),p);
+function suggest(k,q){const m=new Map();if(k==='w')WORK.forEach((x,i)=>m.set(x,.5-i*.1));for(const r of all)for(const x of [...r.today,...r.next]){const v=x[k].trim();if(v)m.set(v,(m.get(v)||0)+1)}
+  return [...m].filter(([v])=>v!==q&&(!q||v.includes(q)||k==='w')).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
+function drawRows(g){const el=$(g);el.replaceChildren(...S[g].map((r,i)=>{
+  const row=mk('div',{className:'row'}),chips=mk('div',{className:'chips',hidden:true}),ins={};
+  const show=k=>{const s=suggest(k,r[k].trim());chips.hidden=!s.length;chips.replaceChildren(...s.map(v=>{const b=mk('button',{type:'button',textContent:v});b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{r[k]=ins[k].value=v;changed();if(k==='p'&&!r.w)ins.w.focus();else chips.hidden=true};return b}))};
+  for(const [k,ph] of [['p','現場名'],['w','作業']]){const n=ins[k]=mk('input',{id:`${g}-${i}-${k}`,value:r[k],placeholder:ph,ariaLabel:`${ph} ${i+1}`,autocomplete:'off'});
+    n.oninput=()=>{r[k]=n.value;changed();show(k)};n.onfocus=()=>show(k);row.append(n)}
+  row.addEventListener('focusout',e=>{if(!row.contains(e.relatedTarget))setTimeout(()=>{if(!row.contains(document.activeElement))chips.hidden=true},200)});
+  const x=mk('button',{type:'button',textContent:'×',ariaLabel:`${i+1}行目を消す`});x.onclick=()=>{S[g].splice(i,1);if(!S[g].length)S[g].push({p:'',w:''});drawRows(g);changed()};
+  row.append(x,chips);return row}))}
+const FIELDS=['date','start','end','learn'];
+const names=()=>[...new Set([...folders.map(f=>f.name),...all.map(r=>r.name.trim()).filter(Boolean)])];
+function drawNames(){const n=S.name.trim(),v=names();if(n&&!v.includes(n))v.push(n);
+  const sig=JSON.stringify([v,n]);if($('names').dataset.sig===sig)return;$('names').dataset.sig=sig;
+  const add=mk('button',{type:'button',className:'add',textContent:'＋ 名前を追加'});add.onclick=()=>ask('追加する名前','',async x=>{await addFolder(x);S.name=x;changed()});
+  $('names').replaceChildren(...v.map(x=>{const b=mk('button',{type:'button',textContent:x,ariaPressed:String(x===n)});b.onclick=()=>{S.name=x===n?'':x;changed()};return b}),add)}
+/* 名前の入力窓：run が投げた文字列をそのまま表示する */
+let run=null;function ask(label,val,fn){$('dl').textContent=label;$('dn').value=val;$('de').textContent='';run=fn;$('dlg').showModal();$('dn').focus()}
+$('dc').onclick=()=>$('dlg').close();
+$('df').onsubmit=async e=>{e.preventDefault();const v=$('dn').value.trim();if(!v){$('de').textContent='名前を入れてください。';return}
+  $('dok').disabled=true;try{await run(v);$('dlg').close();refresh()}catch(x){console.log(x);$('de').textContent=typeof x==='string'?x:'保存できませんでした。もう一度お試しください。'}$('dok').disabled=false};
+const need=()=>{if(!db||dbState!=='on')throw dbState==='wait'?'保存先に接続中です。少し待ってからもう一度押してください。':'保存先につながりません。電波を確認して開き直してください。'};
+async function addFolder(n){need();if(names().includes(n)&&folders.some(f=>f.name===n))throw 'その名前はもうあります。';
+  const id=newId(),d={name:n,order:Date.now()};await db.doc('folders/'+id).set(d);if(!folders.some(f=>f.id===id))folders.push({id,...d})}
+async function rename(from,to){need();if(from===to)return;if(names().includes(to))throw 'その名前はもうあります。';
+  for(const r of all.filter(r=>r.name.trim()===from)){await db.doc('reports/'+r.id).set(data({...r,name:to}));r.name=to}
+  const f=folders.find(f=>f.name===from);if(f){await db.doc('folders/'+f.id).set({name:to,order:f.order});f.name=to}else await addFolder(to);
+  if(S.name.trim()===from){S.name=to;keep();paint()}if(store.get(NAME)===from)store.set(NAME,to);cur=to}
+function fill(){for(const k of FIELDS)$(k).value=S[k];for(const g of ['today','next']){if(!S[g].length)S[g]=[{p:'',w:''}];drawRows(g)}status();paint()}
+const md=s=>{const d=parts(s);return d?`${d.m}/${d.d}（${d.w}）`:'日付なし'};
+function prev(){return all.filter(r=>r.date<S.date&&(!S.name.trim()||r.name.trim()===S.name.trim())&&filled(r.next).length).sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function status(){
+  drawNames();
+  $('mode').textContent=(S.id?`${md(S.date)}の日報を編集中`:'新しい日報')+(dirty?'・未保存':S.id?'・保存済み':'')+(dbState==='off'?'（保存先につながっていません。PDFは作れます）':'');
+  const same=!S.id&&all.find(r=>r.date===S.date&&r.name.trim()===S.name.trim());$('dup').hidden=!same;
+  if(same){$('dup').firstChild.textContent=`${md(S.date)}の日報は保存済みです。`;$('dup').lastChild.onclick=()=>open(same)}
+  const p=prev(),b=$('carry');b.hidden=!p||filled(S.today).length>0;if(p){b.textContent=`${md(p.date)}に書いた予定を入れる`;b.onclick=()=>{S.today=filled(p.next).map(x=>({...x}));drawRows('today');changed()}}
+  $('save').disabled=busy;$('save').textContent=busy?'保存中…':'保存'}
+for(const k of FIELDS)$(k).addEventListener('input',()=>{S[k]=$(k).value;changed()});
+$('f').onsubmit=e=>e.preventDefault();
+$('f').onclick=e=>{const n=e.target.dataset?.now,a=e.target.dataset?.add;
+  if(n){const d=new Date();S[n]=$(n).value=pad(d.getHours())+':'+pad(d.getMinutes());changed()}
+  if(a){S[a].push({p:'',w:''});drawRows(a);keep();$(`${a}-${S[a].length-1}-p`).focus()}};
+function swap(next){const old=S,od=dirty;S=next;dirty=false;keep();show('write');fill();scrollTo(0,0);if(od)say('書きかけの日報を閉じました。',()=>{S=old;dirty=true;keep();show('write');fill()})}
+const open=r=>swap(structuredClone(r));
+$('new').onclick=()=>swap(blank());
+const fname=r=>`業務日報_${r.date||'日付なし'}${r.name.trim()?'_'+r.name.trim():''}.pdf`;
+$('pdf').onclick=()=>exportPdf([S],fname(S));
+const data=r=>({date:r.date,name:r.name.trim(),start:r.start,end:r.end,today:filled(r.today),learn:r.learn,next:filled(r.next),updatedAt:Date.now()});
+$('save').onclick=async()=>{
+  if(busy)return;if(!S.date){say('日付を入れてください。');$('date').focus();return}
+  if(!db){say(dbState==='wait'?'保存先に接続中です。少し待ってからもう一度押してください。':'保存先につながりません。電波を確認して開き直してください。');return}
+  const me=S,id=S.id||newId(),d=data(S),was=JSON.stringify(S);busy=true;status();
+  try{await db.doc('reports/'+id).set(d);if(!all.some(r=>r.id===id))all.push(norm(d,id));me.id=id;if(S===me&&JSON.stringify({...S,id:JSON.parse(was).id})===was)dirty=false;if(d.name)store.set(NAME,d.name);say(d.name?`「${d.name}」のフォルダに保存しました。`:'「名前なし」のフォルダに保存しました。')}
+  catch(e){console.log(e);say('保存できませんでした。入力内容はこの端末に残っています。')}
+  busy=false;keep();status()};
+
+/* ---- 一覧 ---- */
+function show(t){tab=t;$('write').hidden=$('bar').hidden=t!=='write';$('list').hidden=t!=='list';$('tWrite').ariaPressed=t==='write';$('tList').ariaPressed=t==='list';if(t==='list')drawList()}
+$('tWrite').onclick=()=>show('write');$('tList').onclick=()=>{cur=null;show('list')};
+let shown=[];
+const inF=n=>all.filter(r=>r.name.trim()===n);
+function drawList(){
+  const on=dbState==='on';$('folders').hidden=cur!==null||!on;$('inside').hidden=cur===null||!on;$('empty').hidden=on;
+  if(!on){$('empty').textContent=dbState==='wait'?'読み込んでいます…':'保存した日報を読み込めませんでした。電波を確認して開き直してください。';return}
+  if(cur===null){const v=names();if(inF('').length)v.push('');
+    const add=mk('button',{className:'folder plus',textContent:'＋ 名前を追加'});add.onclick=()=>ask('追加する名前','',addFolder);
+    $('folders').replaceChildren(...v.map(n=>{const l=inF(n),b=mk('button',{className:'folder'}),last=l.map(r=>r.date).sort().pop();
+      b.append(mk('b',{textContent:n||'名前なし'}),mk('span',{className:'note',textContent:l.length?`${l.length}件・最新 ${last?md(last):'日付なし'}`:'まだ0件'}));b.onclick=()=>{cur=n;$('month').value='';drawList();scrollTo(0,0)};return b}),add);return}
+  const mine=inF(cur),sel=$('month'),old=sel.value,ms=[...new Set(mine.map(r=>r.date.slice(0,7)).filter(Boolean))].sort().reverse();
+  sel.replaceChildren(mk('option',{value:'',textContent:'すべて'}),...ms.map(x=>mk('option',{value:x,textContent:x.replace('-','年')+'月'})));sel.value=ms.includes(old)?old:'';
+  $('fname').textContent=cur||'名前なし';$('ren').hidden=$('here').hidden=!cur;$('fdel').hidden=!cur||mine.length>0;
+  shown=mine.filter(r=>!sel.value||r.date.startsWith(sel.value)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('bulk').hidden=$('items').hidden=sel.parentNode.hidden=!shown.length;$('empty').hidden=shown.length>0;$('empty').textContent='まだ日報がありません。';
+  $('bulk').textContent=`表示中の${shown.length}件を1つのPDFにする`;
+  $('items').replaceChildren(...shown.map(r=>{const d=mk('div',{className:'item'}),o=mk('button',{className:'open'}),t=mk('div'),x=mk('button',{className:'del',textContent:'削除'});
+    t.append(mk('span',{textContent:filled(r.today).map(v=>[v.p,v.w].filter(Boolean).join(' ')).join('、')||'業務内容なし'}),mk('span',{className:'note',textContent:r.start&&r.end?`${r.start}〜${r.end}`:r.start||r.end||'時間の記入なし'}));
+    o.append(mk('b',{textContent:md(r.date)}),t);o.onclick=()=>open(r);x.onclick=()=>remove(r);d.append(o,x);return d}))}
+async function remove(r){if(!db)return;try{await db.doc('reports/'+r.id).delete();all=all.filter(x=>x.id!==r.id);if(S.id===r.id){S.id=null;dirty=true;keep();status()}drawList();
+  say(`${md(r.date)}の日報を削除しました。`,async()=>{try{await db.doc('reports/'+r.id).set(data(r));if(!all.some(x=>x.id===r.id))all.push(r);drawList()}catch{say('元に戻せませんでした。')}})}
+  catch(e){console.log(e);say('削除できませんでした。')}}
+$('month').onchange=drawList;
+$('back').onclick=()=>{cur=null;drawList()};
+$('here').onclick=()=>swap({...blank(),name:cur});
+$('ren').onclick=()=>ask('新しい名前（保存済みの日報の氏名も変わります）',cur,v=>rename(cur,v));
+$('fdel').onclick=async()=>{const f=folders.find(f=>f.name===cur);try{if(f){await db.doc('folders/'+f.id).delete();folders=folders.filter(x=>x!==f)}const n=cur;cur=null;refresh();say(`「${n}」のフォルダを削除しました。`,()=>addFolder(n).then(refresh,()=>say('元に戻せませんでした。')))}catch(e){console.log(e);say('削除できませんでした。')}};
+$('bulk').onclick=()=>exportPdf([...shown].reverse(),`業務日報_${$('month').value||'まとめ'}${cur?'_'+cur:''}.pdf`);
+
+/* ---- 起動 ---- */
+function start(h){let d=h?.S?h:null;if(!d)try{const x=JSON.parse(store.get(KEY));if(x?.dirty)d=x}catch{}
+  if(d?.S){S=norm(d.S);dirty=!!d.dirty}fill();keep();show(h?.tab==='list'?'list':'write')}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+document.fonts?.ready.then(paint);
+const refresh=()=>{status();if(tab==='list')drawList()};
+(async()=>{const off=setTimeout(()=>{if(dbState==='wait'){dbState='off';refresh()}},15000);
+  try{db=await window.claude?.use('db')||null;if(!db)throw 0;
+    db.collection('folders').onSnapshot(s=>{folders=s.docs.map(x=>({id:x.id,name:String(x.data().name??''),order:Number(x.data().order)||0})).filter(f=>f.name).sort((a,b)=>a.order-b.order);refresh()},e=>console.log(e));
+    db.collection('reports').onSnapshot(s=>{clearTimeout(off);dbState='on';all=s.docs.map(x=>norm(x.data(),x.id));refresh()},e=>{console.log(e);clearTimeout(off);dbState='off';refresh()})}
+  catch{clearTimeout(off);dbState='off';refresh()}})();
+(async()=>{try{dl=await window.claude?.use('downloads')||null}catch{}})();
+}
+</script></body></html>
