@@ -34,16 +34,22 @@ main{max-width:1200px;margin:auto;padding:16px 16px 24px}
 form{display:grid;gap:18px;align-content:start}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label,h2{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
-.time{display:flex;gap:6px}.time input{flex:1;padding-inline:6px}.time button{flex:none;padding:0 10px}
-.row{display:grid;grid-template-columns:1.3fr 1fr 44px;gap:6px;margin-bottom:8px}
-.row>button{padding:0;font-size:20px}
-.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.ymd{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px}select{padding-inline:8px}#wd{font-weight:400;margin-left:.4em}
+#carry{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:44px;font-size:15px;border-radius:22px}
 .add{color:var(--red);font-weight:700}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .note{font-size:14px;color:var(--sub)}
 #dup{border-left:0;background:var(--card);padding:10px 12px;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 textarea{min-height:130px;resize:vertical}
+#wrap{position:relative;width:fit-content;margin:auto}
+#hits button{position:absolute;top:85.94%;height:9.41%;width:11.49%;min-height:0;padding:0;border:0;background:none}
+#seals{margin-bottom:18px}#sealBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sealBtns button{min-height:104px;padding:8px 4px;display:grid;justify-items:center;align-content:space-between;gap:4px}
+#sealBtns i{font:700 17px/1.1 "Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;width:54px;height:54px;border-radius:50%;display:grid;place-content:center;text-align:center;border:2px dashed var(--line);color:var(--sub)}
+#sealBtns i.on{border:2.5px solid var(--red);color:var(--red)}
+#sealNote{margin-top:6px}
 #sheet{width:100%;display:block;background:#fff;box-shadow:0 2px 10px #0004}
 .bar{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line);max-width:1200px;margin:auto}
 #msg{position:fixed;left:16px;right:16px;bottom:78px;max-width:520px;margin:auto;background:#111416;color:#fff;border:1px solid #6b757c;border-radius:6px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
@@ -55,14 +61,14 @@ textarea{min-height:130px;resize:vertical}
 <form id="f">
 <p id="mode" class="note"></p>
 <div><h2>氏名（保存先フォルダ）</h2><div id="names" class="chips"></div></div>
-<div><label for="date">日付</label><input id="date" type="date"></div>
+<div><h2>日付<span id="wd"></span></h2><div class="ymd"><select id="dy" aria-label="年"></select><select id="dm" aria-label="月"></select><select id="dd" aria-label="日"></select></div></div>
 <div id="dup" hidden><span></span><button type="button">その日報を開く</button></div>
-<div class="two"><div><label for="start">出勤時間</label><div class="time"><input id="start" type="time"><button type="button" data-now="start">今</button></div></div><div><label for="end">退勤時間</label><div class="time"><input id="end" type="time"><button type="button" data-now="end">今</button></div></div></div>
-<div><h2>今日の業務内容</h2><div id="today"></div><div class="chips"><button type="button" class="add" data-add="today">＋ 現場を追加</button><button type="button" id="carry" hidden></button></div></div>
+<div class="two"><div><label for="start">出勤時間</label><select id="start"></select></div><div><label for="end">退勤時間</label><select id="end"></select></div></div>
+<div><label for="today">今日の業務内容</label><textarea id="today"></textarea><button type="button" id="carry" hidden></button></div>
 <div><label for="learn">反省点・新たに覚えたこと</label><textarea id="learn"></textarea></div>
-<div><h2>翌日の業務予定</h2><div id="next"></div><div class="chips"><button type="button" class="add" data-add="next">＋ 予定を追加</button></div></div>
+<div><label for="next">翌日の業務予定</label><textarea id="next"></textarea></div>
 </form>
-<div id="paper"><img id="sheet" alt="入力内容を反映した業務日報の用紙"><p id="small" class="note" hidden>文字数が多いため、用紙に収まるよう文字を小さくしています。</p></div>
+<div id="paper"><div id="seals"><h2>押印</h2><div id="sealBtns"></div><p id="sealNote" class="note"></p></div><div id="wrap"><img id="sheet" alt="入力内容を反映した業務日報の用紙"><div id="hits"></div></div><p id="small" class="note" hidden>文字数が多いため、用紙に収まるよう文字を小さくしています。</p></div>
 </section>
 <style>
 #list{display:grid;gap:14px}
@@ -80,7 +86,7 @@ dialog form{gap:12px}
 .item:last-child{border:0}
 .item button{border:0;border-radius:0;background:none}
 .item .open{text-align:start;padding:12px 14px;display:grid;grid-template-columns:76px 1fr;gap:10px}
-.item b{font-size:18px}.item span{display:block;overflow-wrap:anywhere}
+.item b{font-size:18px}.item span{display:block;overflow-wrap:anywhere}.item .sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .del{color:var(--red)}
 #empty{padding:28px 0}
 </style>
@@ -111,16 +117,16 @@ dialog form{gap:12px}
 <script>
 {
 const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,'0');
-const WORK=['日常清掃','定期清掃','巡回清掃'], DAY='日月火水木金土', KEY='nippo-draft', NAME='nippo-name';
+const DAY='日月火水木金土', KEY='nippo-draft', NAME='nippo-name';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-const blank=()=>({id:null,date:todayStr(),name:store.get(NAME)||'',start:'',end:'',today:[{p:'',w:''}],learn:'',next:[{p:'',w:''}]});
+const blank=()=>({id:null,date:todayStr(),name:store.get(NAME)||'',start:'',end:'',today:'',learn:'',next:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const parts=s=>{const [y,m,d]=(s||'').split('-').map(Number);return y?{y,m,d,w:DAY[new Date(y,m-1,d).getDay()]}:null};
-const rowsOf=a=>(Array.isArray(a)?a:[]).map(r=>({p:String(r?.p??''),w:String(r?.w??'')}));
-const filled=a=>a.filter(r=>r.p.trim()||r.w.trim());
-const norm=(o,id)=>({id:id??o.id??null,date:String(o.date??''),name:String(o.name??''),start:String(o.start??''),end:String(o.end??''),today:rowsOf(o.today),learn:String(o.learn??''),next:rowsOf(o.next)});
-let S=blank(), all=[], folders=[], cur=null, db=null, dl=null, dbState='wait', tab='write', dirty=false, busy=false;
+/* 以前の「現場・作業」の行で保存した日報は文章に直して読む */
+const text=a=>Array.isArray(a)?a.map(r=>[r?.p,r?.w].map(x=>String(x??'').trim()).filter(Boolean).join('　　')).filter(Boolean).map(x=>'・'+x).join('\n'):String(a??'');
+const norm=(o,id)=>({id:id??o.id??null,date:String(o.date??''),name:String(o.name??''),start:String(o.start??''),end:String(o.end??''),today:text(o.today),learn:String(o.learn??''),next:text(o.next),updatedAt:Number(o.updatedAt)||0});
+let S=blank(), all=[], folders=[], cur=null, stamps=[], db=null, dl=null, dbState='wait', tab='write', dirty=false, busy=false;
 
 /* ---- 用紙 ---- */
 const W=1654,H=2339,F='"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","Yu Mincho",serif';
@@ -129,6 +135,11 @@ function wrap(t,w){const out=[];for(const para of t.split('\n')){let l='';for(co
 function body(t,x,y,w,h){let s=38,l;for(;;s-=2){c.font=`${s}px ${F}`;l=wrap(t,w);if(l.length*s*1.5<=h||s<=14)break}
   c.textAlign='left';c.textBaseline='middle';l.forEach((v,i)=>c.fillText(v,x,y+s*1.5*(i+.5)));return s<30}
 function fit(t,x,y,w,s,al='center'){do c.font=`${s}px ${F}`;while(c.measureText(t).width>w&&(s-=2)>12);c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)}
+const ROLES=['社長','専務','上長'],stampOf=(id,i)=>id?stamps.find(s=>s.report===id&&s.role===i):null;
+const cols=n=>{const a=[...n];return a.length<4?[a]:[a.slice(0,2),a.slice(2)]};
+function seal(n,x,y){const k=cols(n),h=Math.max(...k.map(v=>v.length)),sz=k.length>1?46:[0,76,56,42][h],o=[c.fillStyle,c.strokeStyle,c.lineWidth];
+  c.fillStyle=c.strokeStyle='#c9200f';c.lineWidth=5;c.beginPath();c.arc(x,y,70,0,7);c.stroke();c.font=`700 ${sz}px ${F}`;c.textAlign='center';c.textBaseline='middle';
+  k.forEach((v,i)=>v.forEach((ch,j)=>c.fillText(ch,x+(k.length>1?(.5-i)*sz:0),y+(j-(v.length-1)/2)*sz)));[c.fillStyle,c.strokeStyle,c.lineWidth]=o}
 function draw(r){
   c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#111';c.strokeStyle='#111';c.lineWidth=2.5;
   const L=130,R=1524,box=(x,y,x2,y2)=>c.strokeRect(x,y,x2-x,y2-y),d=parts(r.date);
@@ -137,11 +148,10 @@ function draw(r){
   box(780,330,960,382);box(960,330,R,382);box(L,382,335,434);box(335,382,780,434);box(780,382,960,434);box(960,382,R,434);
   fit('氏　名',870,357,170,28);fit('出勤時間',232,409,190,28);fit('退勤時間',870,409,170,28);
   fit(r.name,1242,357,540,34);fit(r.start,557,409,400,34);fit(r.end,1242,409,540,34);
-  const list=a=>{c.font=`38px ${F}`;return filled(a).map(x=>'・'+[x.p.trim(),x.w.trim()].filter(Boolean).join('　　')).join('\n')};
   let sm=false;
-  for(const [t,v,y,y2] of [['今日の業務内容',list(r.today),475,1085],['反省点・新たに覚えたこと',r.learn,1085,1520],['翌日の業務予定',list(r.next),1520,1960]]){
+  for(const [t,v,y,y2] of [['今日の業務内容',r.today,475,1085],['反省点・新たに覚えたこと',r.learn,1085,1520],['翌日の業務予定',r.next,1520,1960]]){
     box(L,y,R,y+48);box(L,y+48,R,y2);fit(t,L+12,y+25,900,28,'left');if(v&&body(v,L+24,y+60,R-L-48,y2-y-72))sm=true}
-  ['社長','専務','上長'].forEach((t,i)=>{const x=954+i*190;box(x,2010,x+190,2060);box(x,2060,x+190,2230);fit(t,x+95,2036,170,28)});
+  ROLES.forEach((t,i)=>{const x=954+i*190;box(x,2010,x+190,2060);box(x,2060,x+190,2230);fit(t,x+95,2036,170,28);const st=stampOf(r.id,i);if(st)seal(st.name,x+95,2145)});
   return sm}
 let timer;const paint=()=>{clearTimeout(timer);timer=setTimeout(()=>{$('small').hidden=!draw(S);$('sheet').src=cv.toDataURL('image/jpeg',.85)},150)};
 function makePdf(rs){
@@ -166,18 +176,15 @@ $('msg').lastChild.onclick=()=>{$('msg').hidden=true;undo?.()};
 const keep=()=>{store.set(KEY,JSON.stringify({S,dirty}));try{window.claude?.hot?.snapshot(()=>({S,dirty,tab}))}catch{}};
 const changed=()=>{dirty=true;keep();status();paint()};
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
-function suggest(k,q){const m=new Map();if(k==='w')WORK.forEach((x,i)=>m.set(x,.5-i*.1));for(const r of all)for(const x of [...r.today,...r.next]){const v=x[k].trim();if(v)m.set(v,(m.get(v)||0)+1)}
-  return [...m].filter(([v])=>v!==q&&(!q||v.includes(q)||k==='w')).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
-function drawRows(g){const el=$(g);el.replaceChildren(...S[g].map((r,i)=>{
-  const row=mk('div',{className:'row'}),chips=mk('div',{className:'chips',hidden:true}),ins={};
-  const show=k=>{const s=suggest(k,r[k].trim());chips.hidden=!s.length;chips.replaceChildren(...s.map(v=>{const b=mk('button',{type:'button',textContent:v});b.onmousedown=e=>e.preventDefault();
-    b.onclick=()=>{r[k]=ins[k].value=v;changed();if(k==='p'&&!r.w)ins.w.focus();else chips.hidden=true};return b}))};
-  for(const [k,ph] of [['p','現場名'],['w','作業']]){const n=ins[k]=mk('input',{id:`${g}-${i}-${k}`,value:r[k],placeholder:ph,ariaLabel:`${ph} ${i+1}`,autocomplete:'off'});
-    n.oninput=()=>{r[k]=n.value;changed();show(k)};n.onfocus=()=>show(k);row.append(n)}
-  row.addEventListener('focusout',e=>{if(!row.contains(e.relatedTarget))setTimeout(()=>{if(!row.contains(document.activeElement))chips.hidden=true},200)});
-  const x=mk('button',{type:'button',textContent:'×',ariaLabel:`${i+1}行目を消す`});x.onclick=()=>{S[g].splice(i,1);if(!S[g].length)S[g].push({p:'',w:''});drawRows(g);changed()};
-  row.append(x,chips);return row}))}
-const FIELDS=['date','start','end','learn'];
+const FIELDS=['start','end','today','learn','next'];
+const opt=(v,t)=>mk('option',{value:v,textContent:t});
+const era=y=>y>2019?`${y}年（令和${y-2018}）`:y+'年';
+function drawDate(){let d=parts(S.date);if(!d){S.date=todayStr();d=parts(S.date)}const now=new Date().getFullYear(),a=Math.min(d.y,now-3),b=Math.max(d.y,now+1),seq=(x,y)=>Array.from({length:y-x+1},(_,i)=>x+i);
+  $('dy').replaceChildren(...seq(a,b).reverse().map(y=>opt(y,era(y))));$('dm').replaceChildren(...seq(1,12).map(m=>opt(m,m+'月')));$('dd').replaceChildren(...seq(1,new Date(d.y,d.m,0).getDate()).map(x=>opt(x,x+'日')));
+  $('dy').value=d.y;$('dm').value=d.m;$('dd').value=d.d;$('wd').textContent=`（${d.w}）`}
+for(const k of ['dy','dm','dd'])$(k).onchange=()=>{const y=+$('dy').value,m=+$('dm').value,d=Math.min(+$('dd').value,new Date(y,m,0).getDate());S.date=`${y}-${pad(m)}-${pad(d)}`;drawDate();changed()};
+/* 1時間ごと。以前に分まで入れた時刻はその値も選択肢に残す */
+function drawTime(k){const v=S[k],h=Array.from({length:24},(_,i)=>pad(i)+':00');if(v&&!h.includes(v)){h.push(v);h.sort()}$(k).replaceChildren(opt('','未入力'),...h.map(x=>opt(x,x.replace(/^0/,''))));$(k).value=v}
 const names=()=>[...new Set([...folders.map(f=>f.name),...all.map(r=>r.name.trim()).filter(Boolean)])];
 function drawNames(){const n=S.name.trim(),v=names();if(n&&!v.includes(n))v.push(n);
   const sig=JSON.stringify([v,n]);if($('names').dataset.sig===sig)return;$('names').dataset.sig=sig;
@@ -188,39 +195,59 @@ let run=null;function ask(label,val,fn){$('dl').textContent=label;$('dn').value=
 $('dc').onclick=()=>$('dlg').close();
 $('df').onsubmit=async e=>{e.preventDefault();const v=$('dn').value.trim();if(!v){$('de').textContent='名前を入れてください。';return}
   $('dok').disabled=true;try{await run(v);$('dlg').close();refresh()}catch(x){console.log(x);$('de').textContent=typeof x==='string'?x:'保存できませんでした。もう一度お試しください。'}$('dok').disabled=false};
+/* この端末に残っている短い名前を、名字が一致するフォルダの氏名に合わせる */
+function adopt(){const full=n=>{if(!n||folders.some(f=>f.name===n))return n;const m=folders.filter(f=>f.name.startsWith(n));return m.length===1?m[0].name:n};
+  const n=store.get(NAME);if(n&&full(n)!==n)store.set(NAME,full(n));if(!S.id&&full(S.name)!==S.name){S.name=full(S.name);keep();paint()}}
 const need=()=>{if(!db||dbState!=='on')throw dbState==='wait'?'保存先に接続中です。少し待ってからもう一度押してください。':'保存先につながりません。電波を確認して開き直してください。'};
 async function addFolder(n){need();if(names().includes(n)&&folders.some(f=>f.name===n))throw 'その名前はもうあります。';
   const id=newId(),d={name:n,order:Date.now()};await db.doc('folders/'+id).set(d);if(!folders.some(f=>f.id===id))folders.push({id,...d})}
 async function rename(from,to){need();if(from===to)return;if(names().includes(to))throw 'その名前はもうあります。';
-  for(const r of all.filter(r=>r.name.trim()===from)){await db.doc('reports/'+r.id).set(data({...r,name:to}));r.name=to}
+  for(const r of all.filter(r=>r.name.trim()===from)){await db.doc('reports/'+r.id).set(data({...r,name:to},r.updatedAt));r.name=to}
   const f=folders.find(f=>f.name===from);if(f){await db.doc('folders/'+f.id).set({name:to,order:f.order});f.name=to}else await addFolder(to);
   if(S.name.trim()===from){S.name=to;keep();paint()}if(store.get(NAME)===from)store.set(NAME,to);cur=to}
-function fill(){for(const k of FIELDS)$(k).value=S[k];for(const g of ['today','next']){if(!S[g].length)S[g]=[{p:'',w:''}];drawRows(g)}status();paint()}
+function fill(){drawDate();drawTime('start');drawTime('end');for(const k of FIELDS)$(k).value=S[k];status();paint()}
 const md=s=>{const d=parts(s);return d?`${d.m}/${d.d}（${d.w}）`:'日付なし'};
-function prev(){return all.filter(r=>r.date<S.date&&(!S.name.trim()||r.name.trim()===S.name.trim())&&filled(r.next).length).sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function prev(){return all.filter(r=>r.date<S.date&&(!S.name.trim()||r.name.trim()===S.name.trim())&&r.next.trim()).sort((a,b)=>b.date.localeCompare(a.date))[0]}
 function status(){
-  drawNames();
+  drawNames();drawSeals();
   $('mode').textContent=(S.id?`${md(S.date)}の日報を編集中`:'新しい日報')+(dirty?'・未保存':S.id?'・保存済み':'')+(dbState==='off'?'（保存先につながっていません。PDFは作れます）':'');
   const same=!S.id&&all.find(r=>r.date===S.date&&r.name.trim()===S.name.trim());$('dup').hidden=!same;
   if(same){$('dup').firstChild.textContent=`${md(S.date)}の日報は保存済みです。`;$('dup').lastChild.onclick=()=>open(same)}
-  const p=prev(),b=$('carry');b.hidden=!p||filled(S.today).length>0;if(p){b.textContent=`${md(p.date)}に書いた予定を入れる`;b.onclick=()=>{S.today=filled(p.next).map(x=>({...x}));drawRows('today');changed()}}
+  const p=prev(),b=$('carry');b.hidden=!p||!!S.today.trim();if(p){b.textContent=`${md(p.date)}に書いた予定を入れる`;b.onclick=()=>{S.today=$('today').value=p.next;changed()}}
   $('save').disabled=busy;$('save').textContent=busy?'保存中…':'保存'}
 for(const k of FIELDS)$(k).addEventListener('input',()=>{S[k]=$(k).value;changed()});
 $('f').onsubmit=e=>e.preventDefault();
-$('f').onclick=e=>{const n=e.target.dataset?.now,a=e.target.dataset?.add;
-  if(n){const d=new Date();S[n]=$(n).value=pad(d.getHours())+':'+pad(d.getMinutes());changed()}
-  if(a){S[a].push({p:'',w:''});drawRows(a);keep();$(`${a}-${S[a].length-1}-p`).focus()}};
+/* ---- 押印：日報とは別に保存し、本文の保存で消えないようにする ---- */
+const SEAL=i=>'nippo-seal-'+i;
+function drawSeals(){const r=all.find(x=>x.id===S.id),mine=ROLES.map((_,i)=>stampOf(S.id,i)),sig=JSON.stringify([S.id,mine,r?.updatedAt]);if($('sealBtns').dataset.sig===sig)return;$('sealBtns').dataset.sig=sig;
+  $('sealBtns').replaceChildren(...ROLES.map((t,i)=>{const s=mine[i],b=mk('button',{type:'button',ariaLabel:s?`${t}の印（${s.name}）を取り消す`:`${t}の印を押す`}),k=mk('i',{textContent:s?'':'印',className:s?'on':''});
+    if(s){k.style.whiteSpace='pre';k.textContent=[...s.name].length<4?[...s.name].join('\n'):[0,1].map(j=>s.name[2+j]+s.name[j]).join('\n');k.style.fontSize=[...s.name].length===3?'14px':''}
+    const d=s&&new Date(s.at);b.append(mk('span',{textContent:t}),k,mk('span',{className:'note',textContent:s?`${d.getMonth()+1}/${d.getDate()} 押印`:'押す'}));b.onclick=()=>press(i);return b}));
+  $('hits').replaceChildren(...ROLES.map((t,i)=>{const b=mk('button',{type:'button',tabIndex:-1,ariaHidden:'true'});b.style.left=(954+i*190)/16.54+'%';b.onclick=()=>press(i);return b}));
+  const late=r&&mine.some(s=>s&&r.updatedAt>s.at);$('sealNote').textContent=late?'押印のあとに日報の内容が変更されています。':!S.id?'日報を保存すると押せます。':'押した印をもう一度押すと取り消せます。名前の入れ直しもできます。'}
+const redraw=()=>{drawSeals();paint()};
+async function putSeal(s){need();const {id,...d}=s;await db.doc('stamps/'+id).set(d);stamps=stamps.filter(x=>x.id!==id).concat(s);redraw()}
+async function dropSeal(s){need();await db.doc('stamps/'+s.id).delete();stamps=stamps.filter(x=>x.id!==s.id);redraw()}
+const oops=e=>{console.log(e);say(typeof e==='string'?e:'押印を保存できませんでした。もう一度お試しください。')};
+async function press(i){
+  if(!S.id){say('先に日報を保存してください。保存すると印を押せます。');return}
+  if(dirty){say('未保存の変更があります。保存してから押してください。');return}
+  const id=S.id,old=stampOf(id,i),t=ROLES[i];
+  if(old){store.set(SEAL(i),'');dropSeal(old).then(()=>say(`${t}の印を取り消しました。`,()=>putSeal(old).catch(oops)),oops);return}
+  const go=async n=>{if([...n].length>4)throw '印の名前は4文字までです。名字だけを入れてください。';const s={id:id+'_'+i,report:id,role:i,name:n,at:Date.now()};await putSeal(s);store.set(SEAL(i),n);say(`${t}の印（${n}）を押しました。`,()=>dropSeal(s).catch(oops))};
+  const known=store.get(SEAL(i));if(known)go(known).catch(oops);
+  else ask(`${t}の印に入れる名字（この端末では次から自動で入ります）`,stamps.filter(s=>s.role===i).sort((a,b)=>b.at-a.at)[0]?.name||'',go)}
 function swap(next){const old=S,od=dirty;S=next;dirty=false;keep();show('write');fill();scrollTo(0,0);if(od)say('書きかけの日報を閉じました。',()=>{S=old;dirty=true;keep();show('write');fill()})}
 const open=r=>swap(structuredClone(r));
 $('new').onclick=()=>swap(blank());
 const fname=r=>`業務日報_${r.date||'日付なし'}${r.name.trim()?'_'+r.name.trim():''}.pdf`;
 $('pdf').onclick=()=>exportPdf([S],fname(S));
-const data=r=>({date:r.date,name:r.name.trim(),start:r.start,end:r.end,today:filled(r.today),learn:r.learn,next:filled(r.next),updatedAt:Date.now()});
+const data=(r,at)=>({date:r.date,name:r.name.trim(),start:r.start,end:r.end,today:r.today,learn:r.learn,next:r.next,updatedAt:at||Date.now()});
 $('save').onclick=async()=>{
   if(busy)return;if(!S.date){say('日付を入れてください。');$('date').focus();return}
   if(!db){say(dbState==='wait'?'保存先に接続中です。少し待ってからもう一度押してください。':'保存先につながりません。電波を確認して開き直してください。');return}
   const me=S,id=S.id||newId(),d=data(S),was=JSON.stringify(S);busy=true;status();
-  try{await db.doc('reports/'+id).set(d);if(!all.some(r=>r.id===id))all.push(norm(d,id));me.id=id;if(S===me&&JSON.stringify({...S,id:JSON.parse(was).id})===was)dirty=false;if(d.name)store.set(NAME,d.name);say(d.name?`「${d.name}」のフォルダに保存しました。`:'「名前なし」のフォルダに保存しました。')}
+  try{await db.doc('reports/'+id).set(d);all=all.filter(r=>r.id!==id).concat(norm(d,id));me.id=id;if(S===me&&JSON.stringify({...S,id:JSON.parse(was).id})===was)dirty=false;if(d.name)store.set(NAME,d.name);say(d.name?`「${d.name}」のフォルダに保存しました。`:'「名前なし」のフォルダに保存しました。')}
   catch(e){console.log(e);say('保存できませんでした。入力内容はこの端末に残っています。')}
   busy=false;keep();status()};
 
@@ -243,10 +270,10 @@ function drawList(){
   $('bulk').hidden=$('items').hidden=sel.parentNode.hidden=!shown.length;$('empty').hidden=shown.length>0;$('empty').textContent='まだ日報がありません。';
   $('bulk').textContent=`表示中の${shown.length}件を1つのPDFにする`;
   $('items').replaceChildren(...shown.map(r=>{const d=mk('div',{className:'item'}),o=mk('button',{className:'open'}),t=mk('div'),x=mk('button',{className:'del',textContent:'削除'});
-    t.append(mk('span',{textContent:filled(r.today).map(v=>[v.p,v.w].filter(Boolean).join(' ')).join('、')||'業務内容なし'}),mk('span',{className:'note',textContent:r.start&&r.end?`${r.start}〜${r.end}`:r.start||r.end||'時間の記入なし'}));
+    t.append(mk('span',{className:'sum',textContent:r.today.split('\n').map(x=>x.replace(/^[・\s]+/,'').trim()).filter(Boolean).join('、')||'業務内容なし'}),mk('span',{className:'note',textContent:r.start&&r.end?`${r.start}〜${r.end}`:r.start||r.end||'時間の記入なし'}),mk('span',{className:'note',textContent:'印：'+(ROLES.filter((_,i)=>stampOf(r.id,i)).join('・')||'なし')}));
     o.append(mk('b',{textContent:md(r.date)}),t);o.onclick=()=>open(r);x.onclick=()=>remove(r);d.append(o,x);return d}))}
-async function remove(r){if(!db)return;try{await db.doc('reports/'+r.id).delete();all=all.filter(x=>x.id!==r.id);if(S.id===r.id){S.id=null;dirty=true;keep();status()}drawList();
-  say(`${md(r.date)}の日報を削除しました。`,async()=>{try{await db.doc('reports/'+r.id).set(data(r));if(!all.some(x=>x.id===r.id))all.push(r);drawList()}catch{say('元に戻せませんでした。')}})}
+async function remove(r){if(!db)return;try{await db.doc('reports/'+r.id).delete();const mine=stamps.filter(s=>s.report===r.id);for(const s of mine)await dropSeal(s);all=all.filter(x=>x.id!==r.id);if(S.id===r.id){S.id=null;dirty=true;keep();status()}drawList();
+  say(`${md(r.date)}の日報を削除しました。`,async()=>{try{await db.doc('reports/'+r.id).set(data(r,r.updatedAt));if(!all.some(x=>x.id===r.id))all.push(r);for(const s of mine)await putSeal(s);refresh()}catch{say('元に戻せませんでした。')}})}
   catch(e){console.log(e);say('削除できませんでした。')}}
 $('month').onchange=drawList;
 $('back').onclick=()=>{cur=null;drawList()};
@@ -263,7 +290,8 @@ document.fonts?.ready.then(paint);
 const refresh=()=>{status();if(tab==='list')drawList()};
 (async()=>{const off=setTimeout(()=>{if(dbState==='wait'){dbState='off';refresh()}},15000);
   try{db=await window.claude?.use('db')||null;if(!db)throw 0;
-    db.collection('folders').onSnapshot(s=>{folders=s.docs.map(x=>({id:x.id,name:String(x.data().name??''),order:Number(x.data().order)||0})).filter(f=>f.name).sort((a,b)=>a.order-b.order);refresh()},e=>console.log(e));
+    db.collection('folders').onSnapshot(s=>{folders=s.docs.map(x=>({id:x.id,name:String(x.data().name??''),order:Number(x.data().order)||0})).filter(f=>f.name).sort((a,b)=>a.order-b.order);adopt();refresh()},e=>console.log(e));
+    db.collection('stamps').onSnapshot(s=>{stamps=s.docs.map(x=>{const d=x.data();return{id:x.id,report:String(d.report??''),role:Number(d.role),name:String(d.name??''),at:Number(d.at)||0}});redraw();if(tab==='list')drawList()},e=>console.log(e));
     db.collection('reports').onSnapshot(s=>{clearTimeout(off);dbState='on';all=s.docs.map(x=>norm(x.data(),x.id));refresh()},e=>{console.log(e);clearTimeout(off);dbState='off';refresh()})}
   catch{clearTimeout(off);dbState='off';refresh()}})();
 (async()=>{try{dl=await window.claude?.use('downloads')||null}catch{}})();
